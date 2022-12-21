@@ -1,4 +1,4 @@
-# [Optional] Blocking Individuals
+# Blocking Individuals
 
 Currently there is optional functionality for evaluation purposes to use blocking techniques to try and make the matching more efficient. After running `garble.py` you can run `block.py` to generate an additional blocking .zip file to send to the linkage agent.
 
