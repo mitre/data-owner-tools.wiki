@@ -1,13 +1,27 @@
 When anonlink matches across data owners / partners, it identifies records by their position in the file. It essentially uses the line number in the extracted PII file as the identifier for the record. When results are returned from the linkage agent, it will assign a LINK_ID to a line number in the pii-timestamp.csv file.
 
-To map the LINK_IDs back to PATIDs, use the `linkid_to_patid.py` script. The script takes four arguments:
+To map the LINK_IDs back to PATIDs, use the `linkid_to_patid.py` script. The script takes the following arguments:
 
-1. The path to the pii-timestamp.csv file. 
-2. The path to the LINK_ID CSV file provided by the linkage agent
-3. The path to the household pii CSV file, either provided by the data owner directly or inferred by the `households.py` script (which by default is named `household_pii-TIMESTAMP.csv`)
-4. The path to the HOUSEHOLDID CSV file provided by the linkage agent if you provided household information
+```
+usage: linkid_to_patid.py [-h] [--sourcefile SOURCEFILE] [--linkszip LINKSZIP] [--hhsourcefile HHSOURCEFILE] [--hhlinkszip HHLINKSZIP] [-o OUTPUTDIR] [--force]
 
-Both (1) and (2), or (3) and (4) must be provided together, but it is not necessary to provide all 4 at once.
+Tool for translating LINK_IDs back into PATIDs
+
+optional arguments:
+  -h, --help            show this help message and exit
+  --sourcefile SOURCEFILE
+                        Source pii-TIMESTAMP.csv file
+  --linkszip LINKSZIP   LINK_ID ZIP file from linkage agent
+  --hhsourcefile HHSOURCEFILE
+                        Household PII csv, either inferred by households.py or provided by data owner
+  --hhlinkszip HHLINKSZIP
+                        HOUSEHOLD_ID zip file from linkage agent
+  -o OUTPUTDIR, --outputdir OUTPUTDIR
+                        Specify an output directory for links. Default is './output'
+  --force, -f           Attempt resolution of patids from linkids even if issues are foundin metadata file. USE ONLY AS LAST RESORT
+```
+
+Both `--sourcefile` and `--linkszip`, or `--hhsourcefile` and `--hhlinkszip` must be provided together, but it is not necessary to provide all 4 at once.
 
 * If both the pii-timestamp.csv and LINK_ID CSV file are provided as arguments, the script will create a file called `linkid_to_patid.csv` with the mapping of LINK_IDs to PATIDs in the `output/` folder by default. If both the household pii-timestamp.csv and LINK_ID CSV file are provided as arguments this will also create a `householdid_to_patid.csv` file in the `output/` folder.
 
