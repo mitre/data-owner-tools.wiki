@@ -13,6 +13,12 @@ python testing-and-tuning/generate_secret.py
 ```
 This should create a new file called deidentification_secret.txt in your root directory.
 
+
+### Cleanup
+
+In between runs it is advisable to run `rm temp-data/*` to clean up temporary data files used for individuals runs.
+
+
 ## Formatting and Linting
 
 This repository uses `black`, `flake8`, and `isort` to maintain consistent formatting and style. These tools can be run with the following command:
