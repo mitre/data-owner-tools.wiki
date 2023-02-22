@@ -61,7 +61,8 @@ The `.json` file must contain the following fields:
 	* "sex"
 	* "phone"
 	* "address"
-	* "zip"
+	* "zip"  
+
 Default values are provided as an object within the "tranlsation_map" under the field "default_values". It both provides a single default value to assign to an entire column if not present within the `.csv` or if a given record has no value for that field
 
 The configuration file may also optionally contain the following fields:
