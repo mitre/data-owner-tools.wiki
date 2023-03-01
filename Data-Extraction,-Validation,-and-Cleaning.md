@@ -2,11 +2,25 @@ The CODI PPRL process depends on information pulled from a database or translate
 
 To extract from a database, `extract.py` requires a database connection string to connect. Consult the [SQLAlchemy documentation](https://docs.sqlalchemy.org/en/13/core/engines.html#database-urls) to determine the exact string for the database in use.
 
-By default, `extract.py` expects a schema named `cdm` containing the CODI Data Model DEMOGRAPHIC and PRIVATE_DEMOGRAPHIC tables. The `--schema_name` option can be used to provide the name of schema containing these tables in the source system if other than `cdm`.
+(To translate from a `.csv` file instead, `extract.py` requires a `.json` configuration file, the path to which must be specified with the `--csv_config` flag. The requirements of this configuration file are described [below](#csv-translation-configuration-file) )
 
-To translate from a `.csv` file, `extract.py` requires a `.json` configuration file, the path to which must be specified with the `--csv_config` flag. The requirements of this configuration file are described [below](#csv-translation-configuration-file)
+By default, `extract.py` expects a schema named `cdm` containing the CODI Data Model PRIVATE_DEMOGRAPHIC and PRIVATE_ADDRESS_HISTORY tables. The `--schema_name` option can be used to provide the name of schema containing these tables in the source system if other than `cdm`.
 
-When finished, if you specify the `--verbose` flag, the script will print a report to the terminal, documenting various issues it found when extracting the data. An example execution of the script is included below:
+Because CODI PPRL currently operates with only a single address per individual and the PRIVATE_ADDRESS_HISTORY table allows for multiple addresses, the extraction process selects a single one. By default, the logic is to select the most recent (based on ADDRESS_PERIOD_START) address with ADDRESS_PREFERRED='Y', however this logic can be particularly slow on large datasets. The `--address_selection` flag can be used to specify alternate approaches:
+
+  * `--address_selection full` : The default approach, select the most recent address with ADDRESS_PREFERRED='Y'
+  * `--address_selection preferred` : This approach will bypass the date logic and select all rows where ADDRESS_PREFERRED='Y'. This is intended for data owners who may have multiple addresses but it is guaranteed that only one per PATID will have ADDRESS_PREFERRED='Y'.
+  * `--address_selection single` : This approach will bypass all filters and select all addresses. This is intended for data owners who are guaranteed to only have a single address per PATID.
+
+IMPORTANT: If using the `preferred` or `single` approach as described above, it is critical to ensure the extracted pii.csv contains exactly one row per PATID. Using the data characterization script described below, review the total number of rows to ensure it matches your expectations (ie, if it is low, then certain PATIDs may not have a PREFERRED address, or some other selection error may have occurred) and ensure the number of duplicates is low, preferably 0 (if it is high, then there may be multiple addresses per individual).
+
+A note on performance: even with the `preferred` or `single` approaches here, selecting all records may be a slow process. If possible, adding the following database indices is highly recommended:
+ - Unique index on PRIVATE_DEMOGRAPHIC (PATID)
+ - Index on PRIVATE_ADDRESS_HISTORY (PATID) -- (potentially a unique index if your specific setup guarantees this)
+ - Index on PRIVATE_ADDRESS_HISTORY (PATID, ADDRESS_PREFERRED) -- (again, potentially a unique index if your setup guarantees this expectation)
+
+
+Finally if you specify the `--verbose` flag, the script will print a report to the terminal, documenting various issues it found when extracting the data. An example execution of the script is included below:
 
 ```
 $ python extract.py postgresql://codi:codi@localhost/codi -v
@@ -86,3 +100,7 @@ python data_analysis.py --db postgresql://username:password@host:port/database
 `data_analysis.py` produces two json text files containing summary statistics including: total number of records, number of individuals of each gender, zip code and phone number formats, most common zip codes, and address length at various percentiles among others.
 Any aberrant results should be investigated rectified within the data set before proceeding.
 
+
+Notes:
+ 1. DB-related command-line arguments from `extract.py` listed above, such as specifying a different schema, are also available here. Run `python data_analysis.py -h` to see the full list of available options.
+ 2. The `data_analysis.py` script does not currently support CSV translation the same way the `extract.py` script does. If you are using the CSV translation option for extract then you can only run `data_analysis.py` against the extracted pii.csv file.
