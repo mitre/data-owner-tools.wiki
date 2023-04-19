@@ -4,7 +4,7 @@ These tools were created and tested on Python 3.9.12. The tools rely on two libr
 
 SQLAlchemy is a library that allows the tools to connect to a database in a vendor independent fashion. This allows the tools to connect to a database that conforms to the CODI Identity Data Model implemented in PostgreSQL or Microsoft SQLServer (and a number of others).
 
-anonlink is responsible for garbling the PII so that it can be de-identified prior to transmission to the linkage agent. Note: you may have to specify the latest anonlink docker image when pulling, to ensure you are on the right version as registry may have old version (tested on v1.14)
+anonlink is responsible for garbling the PII so that it can be de-identified prior to transmission to the linkage agent.
 
 ## Installing with an existing Python install
 
