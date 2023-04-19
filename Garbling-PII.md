@@ -37,7 +37,6 @@ Two example executions of `garble.py` is shown below–first with the PII CSV sp
 $ python garble.py temp-data/pii-TIMESTAMP.csv example-schema ../deidentification_secret.txt
 CLK data written to output/name-sex-dob-phone.json
 CLK data written to output/name-sex-dob-zip.json
-CLK data written to output/name-sex-dob-parents.json
 CLK data written to output/name-sex-dob-addr.json
 Zip file created at: output/garbled.zip
 ```
@@ -47,7 +46,6 @@ $ python garble.py example-schema ../deidentification_secret.txt
 PII Source: temp-data/pii-TIMESTAMP.csv
 CLK data written to output/name-sex-dob-phone.json
 CLK data written to output/name-sex-dob-zip.json
-CLK data written to output/name-sex-dob-parents.json
 CLK data written to output/name-sex-dob-addr.json
 Zip file created at: output/garbled.zip
 ```
